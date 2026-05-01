@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IA PREDICTOR V15 - PRO</title>
+    <style>
+        :root {
+            --bg: #050810; --card: rgba(15, 23, 42, 0.95); --accent: #00f2ff;
+            --text: #f8fafc; --border: #1e293b;
+            --win: #22c55e; --draw: #94a3b8; --loss: #ef4444;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text);
+            margin: 0; padding: 10px; display: flex; flex-direction: column; align-items: center;
+        }
+
+        .container { width: 100%; max-width: 600px; }
+        .header { text-align: center; padding: 15px 0; border-bottom: 1px solid var(--accent); margin-bottom: 20px; }
+        .header h1 { font-size: 20px; color: var(--accent); letter-spacing: 3px; text-transform: uppercase; margin: 0; }
+
+        .card { 
+            background: var(--card); border: 1px solid var(--border); border-radius: 16px; 
+            padding: 15px; margin-bottom: 15px; backdrop-filter: blur(10px);
+        }
+
+        .section-title { 
+            font-size: 10px; font-weight: 800; color: var(--accent); text-transform: uppercase; 
+            margin-bottom: 12px; border-left: 3px solid var(--accent); padding-left: 8px;
+        }
+
+        /* Racha y Barra de Efectividad */
+        .form-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; margin-bottom: 10px; }
+        .form-input { position: relative; }
+        .form-input input { 
+            width: 100%; background: #000; border: 1px solid var(--border); border-radius: 6px;
+            color: #fff; padding: 8px 0; text-align: center; font-size: 11px; box-sizing: border-box;
+        }
+        .status-icon { 
+            position: absolute; top: -8px; right: -2px; font-size: 9px; 
+            width: 14px; height: 14px; border-radius: 50%; display: flex; 
+            align-items: center; justify-content: center; font-weight: bold;
+        }
+
+        .eff-container { width: 100%; height: 6px; background: #1e293b; border-radius: 3px; overflow: hidden; margin-top: 5px; }
+        .eff-bar { height: 100%; width: 0%; transition: all 0.5s ease; }
+
+        /* Inputs Principales */
+        .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 15px; }
+        .input-group label { display: block; font-size: 9px; color: var(--draw); margin-bottom: 4px; text-align: center; }
+        input[type="number"] { 
+            width: 100%; background: rgba(0,0,0,0.5); border: 1px solid var(--border); 
+            border-radius: 8px; color: #fff; padding: 10px 0; text-align: center; font-weight: bold;
+        }
+
+        .btn-calc { 
+            width: 100%; background: var(--accent); color: #000; border: none; border-radius: 12px; 
+            padding: 18px; font-weight: 900; font-size: 16px; cursor: pointer; text-transform: uppercase;
+        }
+
+        /* Resultados */
+        .market-grid { display: grid; grid-template-columns: 1fr 1fr; gap: x 15px; margin-top: 10px; }
+        .market-item { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid rgba(255,255,255,0.05); font-size: 12px; }
+        .market-item b { color: var(--accent); }
+
+        .ai-verdict { background: #0f172a; border-left: 4px solid var(--accent); padding: 15px; margin-top: 15px; border-radius: 0 10px 10px 0; }
+        
+        .v-verde { background: var(--win); color: white; } 
+        .v-gris { background: var(--draw); color: white; } 
+        .v-rojo { background: var(--loss); color: white; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header"><h1>IA PREDICTOR V15 PRO</h1></div>
+
+    <div class="card">
+        <div class="section-title">DATOS LOCAL (HISTÓRICO)</div>
+        <div class="grid-3">
+            <div class="input-group"><label>PJ</label><input type="number" id="lpj" placeholder="PJ"></div>
+            <div class="input-group"><label>GF</label><input type="number" id="lgf" placeholder="GF"></div>
+            <div class="input-group"><label>GC</label><input type="number" id="lgc" placeholder="GC"></div>
+        </div>
+        <div class="section-title">Últimos 5 Partidos (Ej: 2-0)</div>
+        <div class="form-row">
+            <div class="form-input"><input type="text" id="lm1" oninput="updateEff('L')"><div id="li1" class="status-icon"></div></div>
+            <div class="form-input"><input type="text" id="lm2" oninput="updateEff('L')"><div id="li2" class="status-icon"></div></div>
+            <div class="form-input"><input type="text" id="lm3" oninput="updateEff('L')"><div id="li3" class="status-icon"></div></div>
+            <div class="form-input"><input type="text" id="lm4" oninput="updateEff('L')"><div id="li4" class="status-icon"></div></div>
+            <div class="form-input"><input type="text" id="lm5" oninput="updateEff('L')"><div id="li5" class="status-icon"></div></div>
+        </div>
+        <div class="eff-container"><div id="barL" class="eff-bar"></div></div>
+    </div>
+
+    <div class="card">
+        <div class="section-title">DATOS VISITA (HISTÓRICO)</div>
+        <div class="grid-3">
+            <div class="input-group"><label>PJ</label><input type="number" id="vpj" placeholder="PJ"></div>
+            <div class="input-group"><label>GF</label><input type="number" id="vgf" placeholder="GF"></div>
+            <div class="input-group"><label>GC</label><input type="number" id="vgc" placeholder="GC"></div>
+        </div>
+        <div class="section-title">Últimos 5 Partidos (Ej: 1-1)</div>
+        <div class="form-row">
+            <div class="form-input"><input type="text" id="vm1" oninput="updateEff('V')"><div id="vi1" class="status-icon"></div></div>
+            <div class="form-input"><input type="text" id="vm2" oninput="updateEff('V')"><div id="vi2" class="status-icon"></div></div>
+            <div class="form-input"><input type="text" id="vm3" oninput="updateEff('V')"><div id="vi3" class="status-icon"></div></div>
+            <div class="form-input"><input type="text" id="vm4" oninput="updateEff('V')"><div id="vi4" class="status-icon"></div></div>
+            <div class="form-input"><input type="text" id="vm5" oninput="updateEff('V')"><div id="vi5" class="status-icon"></div></div>
+        </div>
+        <div class="eff-container"><div id="barV" class="eff-bar"></div></div>
+    </div>
+
+    <button class="btn-calc" onclick="calcularTodo()">REALIZAR LECTURA IA</button>
+
+    <div id="res" style="display:none; margin-top:20px; padding-bottom:50px;">
+        
+        <div class="card" style="border:1px solid var(--accent)">
+            <div class="section-title">Sugerencias del Asistente IA</div>
+            <div id="ai_narrativa" style="font-size:13px; line-height:1.5; color:#cbd5e1; margin-bottom:15px;"></div>
+            <div id="ai_sugerencias" style="color:var(--accent); font-weight:bold; font-size:14px;"></div>
+        </div>
+
+        <div class="card">
+            <div class="section-title">Probabilidades de Ganador</div>
+            <div class="market-grid">
+                <div class="market-item"><span>Gana Local</span><b id="probL"></b></div>
+                <div class="market-item"><span>Empate</span><b id="probX"></b></div>
+                <div class="market-item"><span>Gana Visita</span><b id="probV"></b></div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="section-title">Mercados de Goles y BTTS</div>
+            <div class="market-grid" id="goles_main"></div>
+            <div class="market-grid" id="btts_res" style="margin-top:10px; border-top:1px solid #1e293b; padding-top:10px;"></div>
+        </div>
+
+        <div class="card">
+            <div class="section-title">Goles por Equipo</div>
+            <div class="market-grid" id="goles_equipo"></div>
+        </div>
+
+        <div class="card">
+            <div class="section-title">Top 5 Marcadores Exactos</div>
+            <div id="top_marcadores"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function updateEff(tipo) {
+        let pts = 0, count = 0;
+        for(let i=1; i<=5; i++){
+            let v = document.getElementById(tipo.toLowerCase()+'m'+i).value;
+            let icon = document.getElementById(tipo.toLowerCase()+'i'+i);
+            icon.className = "status-icon"; icon.innerText = "";
+            if(v.includes('-')){
+                let [gL, gV] = v.split('-').map(Number);
+                if(tipo==='L'){
+                    if(gL>gV){ pts+=3; icon.classList.add('v-verde'); icon.innerText='V'; }
+                    else if(gL===gV){ pts+=1; icon.classList.add('v-gris'); icon.innerText='E'; }
+                    else{ icon.classList.add('v-rojo'); icon.innerText='D'; }
+                } else {
+                    if(gV>gL){ pts+=3; icon.classList.add('v-verde'); icon.innerText='V'; }
+                    else if(gV===gL){ pts+=1; icon.classList.add('v-gris'); icon.innerText='E'; }
+                    else{ icon.classList.add('v-rojo'); icon.innerText='D'; }
+                }
+                count++;
+            }
+        }
+        let perc = count > 0 ? (pts / (count*3)) * 100 : 0;
+        let bar = document.getElementById('bar'+tipo);
+        bar.style.width = perc + "%";
+        bar.style.backgroundColor = perc > 65 ? "#22c55e" : (perc > 35 ? "#eab308" : "#ef4444");
+        return perc;
+    }
+
+    function factorial(n){ return n<=1 ? 1 : n * factorial(n-1); }
+    function poisson(k, l){ return (Math.pow(l, k) * Math.exp(-l)) / factorial(k); }
+
+    function calcularTodo() {
+        // Datos manuales
+        const lpj = Number(document.getElementById('lpj').value), lgf = Number(document.getElementById('lgf').value), lgc = Number(document.getElementById('lgc').value);
+        const vpj = Number(document.getElementById('vpj').value), vgf = Number(document.getElementById('vgf').value), vgc = Number(document.getElementById('vgc').value);
+        
+        if(!lpj || !vpj) return alert("Ingresa los datos de los equipos.");
+
+        const effL = updateEff('L');
+        const effV = updateEff('V');
+
+        // LOGICA DE PROMEDIOS CRUZADOS (Tu método)
+        // Promedio Goles Local = (Goles Anotados Local + Goles Recibidos Visita) / 2
+        let expL = ((lgf/lpj) + (vgc/vpj)) / 2;
+        // Promedio Goles Visita = (Goles Anotados Visita + Goles Recibidos Local) / 2
+        let expV = ((vgf/vpj) + (lgc/lpj)) / 2;
+
+        let m = []; let wL=0, dr=0, wV=0;
+        let scores = [];
+        for(let i=0; i<7; i++){
+            m[i] = [];
+            for(let j=0; j<7; j++){
+                let p = poisson(i, expL) * poisson(j, expV);
+                m[i][j] = p;
+                if(i>j) wL+=p; else if(i===j) dr+=p; else wV+=p;
+                scores.push({s:`${i}-${j}`, p: p*100});
+            }
+        }
+
+        // 1X2
+        document.getElementById('probL').innerText = Math.round(wL*100) + "%";
+        document.getElementById('probX').innerText = Math.round(dr*100) + "%";
+        document.getElementById('probV').innerText = Math.round(wV*100) + "%";
+
+        // OVER / UNDER
+        let pO = (n) => {
+            let sum = 0;
+            for(let i=0; i<7; i++) for(let j=0; j<7; j++) if(i+j > n) sum += m[i][j];
+            return Math.round(sum*100);
+        };
+        document.getElementById('goles_main').innerHTML = `
+            <div class="market-item"><span>Over 0.5</span><b>${pO(0.5)}%</b></div>
+            <div class="market-item"><span>Under 0.5</span><b>${100-pO(0.5)}%</b></div>
+            <div class="market-item"><span>Over 1.5</span><b>${pO(1.5)}%</b></div>
+            <div class="market-item"><span>Under 1.5</span><b>${100-pO(1.5)}%</b></div>
+            <div class="market-item"><span>Over 2.5</span><b>${pO(2.5)}%</b></div>
+            <div class="market-item"><span>Under 2.5</span><b>${100-pO(2.5)}%</b></div>
+            <div class="market-item"><span>Over 3.5</span><b>${pO(3.5)}%</b></div>
+            <div class="market-item"><span>Under 3.5</span><b>${100-pO(3.5)}%</b></div>
+        `;
+
+        // BTTS
+        let pBtts = 0; for(let i=1; i<7; i++) for(let j=1; j<7; j++) pBtts += m[i][j];
+        document.getElementById('btts_res').innerHTML = `
+            <div class="market-item"><span>Ambos Marcan (SI)</span><b>${Math.round(pBtts*100)}%</b></div>
+            <div class="market-item"><span>Ambos Marcan (NO)</span><b>${Math.round((1-pBtts)*100)}%</b></div>
+        `;
+
+        // Goles Individuales
+        let pL05 = 1 - m[0].reduce((a,b)=>a+b, 0);
+        let pL15 = pL05 - m[1].reduce((a,b)=>a+b, 0); // Aproximación rápida
+        let pV05 = 1 - (m[0][0]+m[1][0]+m[2][0]+m[3][0]+m[4][0]+m[5][0]+m[6][0]);
+        
+        document.getElementById('goles_equipo').innerHTML = `
+            <div class="market-item"><span>Local Over 0.5</span><b>${Math.round(pL05*100)}%</b></div>
+            <div class="market-item"><span>Local Over 1.5</span><b>${Math.round((1-(m[0].reduce((a,b)=>a+b,0)+m[1].reduce((a,b)=>a+b,0)))*100)}%</b></div>
+            <div class="market-item"><span>Visita Over 0.5</span><b>${Math.round(pV05*100)}%</b></div>
+            <div class="market-item"><span>Visita Over 1.5</span><b>${Math.round((1-(m[0][0]+m[1][0]+m[2][0]+m[3][0]+m[4][0]+m[5][0]+m[6][0] + m[0][1]+m[1][1]+m[2][1]+m[3][1]+m[4][1]+m[5][1]+m[6][1]))*100)}%</b></div>
+        `;
+
+        // Top Marcadores
+        scores.sort((a,b)=>b.p - a.p);
+        document.getElementById('top_marcadores').innerHTML = scores.slice(0,5).map(s => `<div class="market-item"><span>Resultado: ${s.s}</span><b>${Math.round(s.p)}%</b></div>`).join('');
+
+        // ANALISIS IA INTELIGENTE
+        let narrativa = "";
+        let sug = [];
+
+        if(effL > 70 && wL > 0.45) narrativa = "El equipo local llega con un rendimiento excelente (barra verde) y la estadística cruzada confirma su superioridad ofensiva. Se espera un partido donde el local proponga y controle.";
+        else if(dr > 0.32) narrativa = "Panorama de equilibrio total. Ambos equipos vienen con rachas similares y los promedios de gol indican un partido muy táctico y cerrado.";
+        else if(effV > 70 && wV > 0.40) narrativa = "Atención al visitante: su forma reciente es superior y los números indican que saben explotar las debilidades defensivas del local.";
+        else narrativa = "Partido de pronóstico reservado. Las rachas son irregulares, lo que sugiere un juego de mucha fricción en el medio campo.";
+
+        // Mejores sugerencias (Sin combos)
+        if(wL > 0.50) sug.push("Gana Local");
+        else if(wV > 0.50) sug.push("Gana Visita");
+        else if(dr > 0.35) sug.push("Empate");
+
+        if(pO(2.5) > 60) sug.push("Over 2.5 Goles");
+        else if(pO(1.5) < 40) sug.push("Under 1.5 Goles");
+
+        if(pBtts > 0.65) sug.push("Ambos Marcan: SI");
+
+        document.getElementById('ai_narrativa').innerText = narrativa;
+        document.getElementById('ai_sugerencias').innerText = "TOP SUGERENCIAS: " + sug.join(" | ");
+        document.getElementById('res').style.display = 'block';
+    }
+</script>
+
+</body>
+</html>
